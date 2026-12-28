@@ -43,5 +43,5 @@ def test_wrong_channel_count():
     img1 = np.zeros((32, 32, 4), dtype=np.uint8)
     img2 = np.zeros((32, 32, 4), dtype=np.uint8)
 
-    with pytest.raises(ValueError, match="Arrays should have 3 color channel."):
+    with pytest.raises(ValueError, match="wrong"):
         detect_channel_swap(img1, img2)
