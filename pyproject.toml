@@ -1,0 +1,23 @@
+[project]
+name = "visionparity"
+version = "0.0.1"
+description = "Detect preprocessing mismatches between training and deployment in computer vision models."
+license = "MIT"
+readme = "README.md"
+authors = [
+    { name = "Ege Izgi", email = "egeizgi10@gmail.com" },
+    { name = "Efe Izgi", email = "efeizgi23@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
