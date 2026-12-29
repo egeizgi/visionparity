@@ -2,10 +2,7 @@ import numpy as np
 import pytest
 
 from visionparity import detect_channel_swap
-
-def make_image(seed):
-    rng = np.random.default_rng(seed)
-    return rng.integers(0, 256, size=(32, 32, 3), dtype=np.uint8)
+from helpers import make_image
 
 def test_same_image():
     img = make_image(0)
