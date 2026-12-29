@@ -1,4 +1,7 @@
 # visionparity
+[![tests](https://github.com/egeizgi/visionparity/actions/workflows/tests.yml/badge.svg)](https://github.com/egeizgi/visionparity/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/visionparity)](https://pypi.org/project/visionparity/)
+[![License](https://img.shields.io/github/license/egeizgi/visionparity)](LICENSE)
 
 Detect preprocessing mismatches between training and deployment in computer vision models.
 
