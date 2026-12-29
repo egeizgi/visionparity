@@ -33,12 +33,12 @@ def test_missing_channels_axis():
     img1 = np.zeros((32, 32), dtype=np.uint8)
     img2 = np.zeros((32, 32), dtype=np.uint8)
 
-    with pytest.raises(ValueError, match="Arrays should be 3 dimension"):
+    with pytest.raises(ValueError, match="Arrays should have 3 dimensions."):
         detect_channel_swap(img1, img2)
 
 def test_wrong_channel_count():
     img1 = np.zeros((32, 32, 4), dtype=np.uint8)
     img2 = np.zeros((32, 32, 4), dtype=np.uint8)
 
-    with pytest.raises(ValueError, match="Arrays should have 3 color channel."):
+    with pytest.raises(ValueError, match="Arrays should have 3 colour channel."):
         detect_channel_swap(img1, img2)
