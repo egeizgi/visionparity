@@ -12,9 +12,9 @@ def detect_channel_swap(arr1: np.ndarray, arr2: np.ndarray) -> str:
     """
 
     if(arr1.ndim != 3 or arr2.ndim != 3):
-        raise ValueError("Arrays should be 3 dimension (H, W, C)")
+        raise ValueError("Arrays should have 3 dimensions.")
     if(arr1.shape[2] != 3 or arr2.shape[2] != 3):
-        raise ValueError("Arrays should have 3 color channel.")
+        raise ValueError("Arrays should have 3 colour channel.")
     if(arr1.shape != arr2.shape):
         raise ValueError("Arrays must have the same shape.")
 
