@@ -1,39 +1,96 @@
 # visionparity
+ 
 [![tests](https://github.com/egeizgi/visionparity/actions/workflows/tests.yml/badge.svg)](https://github.com/egeizgi/visionparity/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/visionparity)](https://pypi.org/project/visionparity/)
-[![License](https://img.shields.io/github/license/egeizgi/visionparity)](LICENSE)
-
-Detect preprocessing mismatches between training and deployment in computer vision models.
-
-> **Early alpha:** currently detects RGB/BGR channel swaps only.
-
+[![License](https://img.shields.io/github/license/egeizgi/visionparity)](https://github.com/egeizgi/visionparity/blob/main/LICENSE)
+ 
+**Your model works in training but gets worse in production? Check the preprocessing first.**
+ 
+visionparity compares your training and serving preprocessing on the same images and tells you what differs:
+ 
+```text
+OK        layout: CHW -> CHW
+MISMATCH  channels: RGB -> BGR
+OK        normalization: imagenet -> imagenet
+MISMATCH  resize: pillow_bilinear -> opencv_linear
+OK        size: (224, 224) -> (224, 224)
+```
+ 
+> **Alpha:** the API may still change.
+ 
 ## Installation
-
+ 
 ```bash
-pip install visionparity
+pip install "visionparity[resize]"
 ```
-
+ 
+If you already have `opencv-python` installed, use `pip install visionparity pillow` instead. Two OpenCV packages in one environment can break each other.
+ 
 ## Usage
-
+ 
+Pass your two preprocessing functions and a few sample images:
+ 
 ```python
+import cv2
 import numpy as np
-from visionparity import detect_channel_swap
-
+from PIL import Image
+from visionparity import diagnose, format_report
+ 
+MEAN = np.array([0.485, 0.456, 0.406])
+STD = np.array([0.229, 0.224, 0.225])
+ 
+ 
+def train_fn(img):
+    img = np.array(Image.fromarray(img).resize((224, 224), Image.Resampling.BILINEAR))
+    return ((img / 255 - MEAN) / STD).transpose(2, 0, 1)
+ 
+ 
+def serve_fn(img):
+    img = cv2.resize(img, (224, 224))
+    img = img[..., ::-1]  # the bug: RGB becomes BGR
+    return ((img / 255 - MEAN) / STD).transpose(2, 0, 1)
+ 
+ 
+# Use your own photos here: uint8 RGB arrays with shape (H, W, 3)
 rng = np.random.default_rng(0)
-train_image = rng.integers(0, 256, size=(224, 224, 3), dtype=np.uint8)
-served_image = train_image[..., ::-1]  # RGB -> BGR
-
-print(detect_channel_swap(train_image, served_image))  # swapped
+images = [rng.integers(0, 256, size=(300, 400, 3), dtype=np.uint8) for _ in range(3)]
+ 
+report = diagnose(train_fn, serve_fn, images)
+print(format_report(report))
 ```
-
-Both images must be NumPy arrays with the same `(H, W, 3)` shape.
-
-| Result | Meaning |
+ 
+`report` is a plain dictionary, so you can also use it in tests:
+ 
+```python
+assert report["channels"]["status"] == "match"
+```
+ 
+## What it checks
+ 
+| Check | Recognized values |
 |---|---|
-| `same` | The channel order matches |
-| `swapped` | The channels are reversed (RGB/BGR) |
-| `unknown` | Not enough evidence to decide, e.g. grayscale or unrelated images |
-
+| `layout` | `HWC`, `CHW` |
+| `channels` | `RGB`, `BGR` |
+| `normalization` | `0-255`, `0-1`, `imagenet`, `custom` |
+| `resize` | `none`, Pillow bilinear and bicubic, OpenCV nearest, linear, and area |
+| `size` | height and width of the output |
+ 
+When there is not enough evidence, the status is `unknown` instead of a guess.
+ 
+You can also call the single checks directly: `detect_channel_swap`, `detect_layout`, `detect_normalization`, and `detect_resize`.
+ 
+## Limitations
+ 
+- Cropping, padding, and rotation are not supported yet and are reported as `unknown`.
+- Each function must return a single 3-channel image without a batch dimension.
+- Color images work best. Grayscale images cannot reveal the channel order.
+ 
+## Planned
+ 
+- Command-line report for saved arrays
+- Benchmark of the accuracy loss caused by each mismatch
+ 
 ## License
-
+ 
 MIT
+ 
