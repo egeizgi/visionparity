@@ -6,7 +6,7 @@ def resize_candidates(original: np.ndarray, width: int, height: int) -> dict:
         from PIL import Image
     except ImportError as error:
         raise ImportError(
-            'detect_resize needs OpenCV and Pillow.'
+            'detect_resize needs OpenCV and Pillow. '
             'Install them with: pip install "visionparity[resize]"'
         ) from error
 
