@@ -25,6 +25,7 @@ def fit_line(x: np.ndarray, y: np.ndarray):
 def fit_channels(arr1: np.ndarray, arr2: np.ndarray):
     scales = []
     offsets = []
+    errors = []
 
     for c in range(3):
         result = fit_line(arr1[..., c], arr2[..., c])
@@ -39,8 +40,9 @@ def fit_channels(arr1: np.ndarray, arr2: np.ndarray):
 
         scales.append(scale)
         offsets.append(offset)
+        errors.append(error)
 
-    return scales, offsets
+    return scales, offsets, max(errors)
 
 def detect_normalization(arr1: np.ndarray, arr2: np.ndarray) -> str:
 
@@ -57,7 +59,7 @@ def detect_normalization(arr1: np.ndarray, arr2: np.ndarray) -> str:
         if result == None:
             return "unknown"
 
-        scales, offsets = result
+        scales, offsets, _ = result
 
         for name, known_scales, known_offsets in KNOWN:
             if(np.allclose(scales, known_scales, rtol=0.01, atol=0) and np.allclose(offsets, known_offsets, rtol=0, atol=0.01)):

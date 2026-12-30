@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from visionparity.resize import resize_candidates, detect_resize
+from visionparity import detect_resize
+from visionparity.resize import resize_candidates
 from helpers import make_image, resize_opencv, resize_pillow, to_unit_range
 
 def test_pillow_bilinear():
