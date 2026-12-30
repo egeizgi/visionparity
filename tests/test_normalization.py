@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from visionparity.normalization import fit_line
+from visionparity.normalization import fit_line, detect_normalization
 from helpers import make_image, normalize, to_unit_range
 
 def test_same_image():
@@ -53,3 +53,56 @@ def test_unrelated_images():
     _, _, error = fit_line(x, y)
 
     assert error >= 0.5
+
+def test_detect_same():
+    img = make_image(0)
+
+    assert detect_normalization(img, img) == "same"
+
+def test_detect_range():
+    img = make_image(0)
+    unit = to_unit_range(img)
+
+    assert detect_normalization(img, unit) == "range"
+
+def test_detect_imagenet_from_unit():
+    img = make_image(0)
+    unit = to_unit_range(img)
+
+    assert detect_normalization(unit, normalize(unit)) == "imagenet"
+
+def test_detect_imagenet_from_255():
+    img = make_image(0)
+    unit = to_unit_range(img)
+
+    assert detect_normalization(img, normalize(unit)) == "imagenet"
+
+def test_detect_reversed_order():
+    img = make_image(0)
+    unit = to_unit_range(img)
+
+    assert detect_normalization(normalize(unit), img) == "imagenet"
+
+def test_detect_different():
+    img = make_image(0)
+    unit = to_unit_range(img)
+
+    assert detect_normalization(unit, (unit - 0.5) / 0.5) == "different"
+
+def test_detect_unrelated():
+    img1 = make_image(0)
+    img2 = make_image(1)
+
+    assert detect_normalization(img1, img2) == "unknown"
+
+def test_detect_constant():
+    img = np.zeros((32, 32, 3))
+
+    assert detect_normalization(img, img) == "unknown"
+
+def test_detect_wrong_shape():
+    img1 = np.ones((32, 32, 3))
+    img2 = np.ones((28, 28, 3))
+
+    with pytest.raises(ValueError, match="Arrays must have the same shape."):
+        detect_normalization(img1, img2)
