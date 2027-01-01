@@ -82,13 +82,7 @@ def combine(descriptions: list) -> dict:
         combined[key] = values.pop() if len(values) == 1 else "unknown"
     return combined
 
-def diagnose(train_fn, serve_fn, images) -> dict:
-    if len(images) == 0:
-        raise ValueError("At least one image is required.")
-
-    train = combine([describe(img, np.asarray(train_fn(img.copy()))) for img in images])
-    serve = combine([describe(img, np.asarray(serve_fn(img.copy()))) for img in images])
-
+def compare(train:dict, serve:dict) -> dict:
     report = {}
 
     for key in train:
@@ -105,6 +99,15 @@ def diagnose(train_fn, serve_fn, images) -> dict:
             "status": status,
         } 
     return report
+
+def diagnose(train_fn, serve_fn, images) -> dict:
+    if len(images) == 0:
+        raise ValueError("At least one image is required.")
+
+    train = combine([describe(img, np.asarray(train_fn(img.copy()))) for img in images])
+    serve = combine([describe(img, np.asarray(serve_fn(img.copy()))) for img in images])
+
+    return compare(train, serve)
 
 def format_report(report: dict) -> str:
     symbols = {"match": "OK", "mismatch": "MISMATCH", "unknown": "?"}

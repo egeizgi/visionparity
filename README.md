@@ -65,6 +65,24 @@ print(format_report(report))
 assert report["channels"]["status"] == "match"
 ```
  
+### Command line
+
+If your serving code is not in Python, save both outputs as `.npy` files and compare them from the terminal:
+
+```bash
+visionparity compare train.npy serve.npy --original image.png
+```
+
+`--original` is the image that both pipelines started from, before any preprocessing.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | No mismatch found |
+| `1` | At least one mismatch |
+| `2` | A file could not be read or compared |
+
+A mismatch gives a non-zero exit code, so the command can also stop a CI job.
+
 ## What it checks
  
 | Check | Recognized values |
@@ -87,7 +105,6 @@ You can also call the single checks directly: `detect_channel_swap`, `detect_lay
  
 ## Planned
  
-- Command-line report for saved arrays
 - Benchmark of the accuracy loss caused by each mismatch
  
 ## License
