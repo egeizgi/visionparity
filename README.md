@@ -17,6 +17,32 @@ OK        size: (224, 224) -> (224, 224)
 ```
  
 > **Alpha:** the API may still change.
+
+## Why it matters
+
+These mismatches raise no error. The model still runs, it just gets worse. Top-1 accuracy of a pretrained ResNet-50 on 10,000 images:
+
+| Serving preprocessing | Accuracy | Change (points) |
+|---|---|---|
+| Same as training | 61.1% | |
+| OpenCV linear resize instead of Pillow | 59.6% | -1.5 |
+| OpenCV nearest resize instead of Pillow | 55.7% | -5.4 |
+| BGR instead of RGB | 47.2% | -13.9 |
+| Missing mean/std | 40.9% | -20.2 |
+| BGR and missing mean/std | 30.5% | -30.6 |
+| Raw 0-255 input | 0.1% | -61.0 |
+
+On 200 of these images, `diagnose()` was asked about the channels, normalization, and resize method of each mismatch, one image at a time. Of 3,600 answers, 3,552 (98.7%) were correct, 48 were `unknown`, and none were wrong.
+
+<details>
+<summary>How this was measured</summary>
+
+- Model: torchvision ResNet-50 with `IMAGENET1K_V1` weights
+- Data: [ImageNetV2](https://github.com/modestyachts/ImageNetV2) matched-frequency, 10,000 images, MIT license
+- Images are resized directly to 224x224 without a center crop, so the baseline is not comparable to published ResNet-50 results
+- Download the data into `benchmarks/data/`, then run `uv run benchmarks/benchmark.py`
+
+</details>
  
 ## Installation
  
@@ -105,7 +131,7 @@ You can also call the single checks directly: `detect_channel_swap`, `detect_lay
  
 ## Planned
  
-- Benchmark of the accuracy loss caused by each mismatch
+- Support for center crop and padding
  
 ## License
  
