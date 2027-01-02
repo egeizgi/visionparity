@@ -8,17 +8,15 @@
  
 visionparity compares your training and serving preprocessing on the same images and tells you what differs:
  
-```text
-OK        layout: CHW -> CHW
-MISMATCH  channels: RGB -> BGR
-OK        normalization: imagenet -> imagenet
-MISMATCH  resize: pillow_bilinear -> opencv_linear
-OK        size: (224, 224) -> (224, 224)
-```
- 
+![Training and production images side by side, with the visionparity report](https://raw.githubusercontent.com/egeizgi/visionparity/main/docs/demo.png)
+
 > **Alpha:** the API may still change.
 
 ## Why it matters
+
+![The same photo as the model sees it under six preprocessing setups](https://raw.githubusercontent.com/egeizgi/visionparity/main/docs/mismatches.png)
+
+*The same photo as the model sees it. Percentages are ResNet-50 accuracy on 10,000 images, not on this photo. Photo: Chelsea by Stefan van der Walt, CC0.*
 
 These mismatches raise no error. The model still runs, it just gets worse. Top-1 accuracy of a pretrained ResNet-50 on 10,000 images:
 
